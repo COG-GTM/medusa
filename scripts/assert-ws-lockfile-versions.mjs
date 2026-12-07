@@ -41,11 +41,11 @@ export const findWsEntries = (lockfileText) => {
   const lines = lockfileText.split("\n")
   const entries = []
   lines.forEach((line, index) => {
-    if (!/^\s+resolution:\s+"ws@/.test(line)) {
+    if (!/^\s+resolution:\s+"?ws@/.test(line)) {
       return
     }
     const version = lines[index - 1]?.match(/^\s+version:\s+"?([^"\s]+)/)?.[1]
-    const resolved = line.match(/ws@(?:patch:ws@)?npm(?::|%3A)([^"#&]+)/)?.[1]
+    const resolved = line.match(/ws@(?:patch:ws@)?npm(?::|%3A)([^"#&\s]+)/)?.[1]
     entries.push({ line: index + 1, version, resolved })
   })
   return entries

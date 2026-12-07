@@ -130,3 +130,14 @@ test("guard reads versions from patch-protocol resolutions", () => {
   ])
   assert.equal(runGuard(vulnerableLocator).status, 1)
 })
+
+test("guard checks unquoted resolutions", () => {
+  const unquoted = lockEntry('"ws@npm:^8.18.3"', "8.18.0").replace(
+    'resolution: "ws@npm:8.18.0"',
+    "resolution: ws@npm:8.18.0"
+  )
+  assert.deepEqual(findWsEntries(unquoted), [
+    { line: 3, version: "8.18.0", resolved: "8.18.0" },
+  ])
+  assert.equal(runGuard(unquoted).status, 1)
+})
