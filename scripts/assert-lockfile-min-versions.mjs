@@ -29,10 +29,12 @@ const failures = []
 
 for (const lockfile of LOCKFILES) {
   const content = readFileSync(path.join(ROOT, lockfile), "utf8")
-  const entries = content.matchAll(/^"([^"]+)":\n  version: (\S+)$/gm)
+  // The resolution names the real package, also when the entry is an alias
+  const entries = content.matchAll(
+    /^  version: (\S+)\n  resolution: "(@?[^@"]+)@/gm
+  )
 
-  for (const [, descriptors, version] of entries) {
-    const name = descriptors.split(/@(?:npm|patch):/)[0]
+  for (const [, version, name] of entries) {
     const min = MIN_VERSIONS[name]
     if (min && isBelow(version, min)) {
       failures.push(`${lockfile}: ${name}@${version} (requires >= ${min})`)
