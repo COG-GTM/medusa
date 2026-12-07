@@ -4,9 +4,13 @@
  * 5.2.8; any older release on those lines, and every line older than 5.x, is
  * vulnerable.
  *
+ * Entries are matched on their `resolution:` line rather than their
+ * descriptors, so aliased installs (`foo@npm:ws@^8`) are checked too.
+ *
  * Usage: node ./scripts/assert-ws-lockfile-versions.mjs [lockfile ...]
  */
 import { readFileSync } from "node:fs"
+import { pathToFileURL } from "node:url"
 
 const DEFAULT_LOCKFILES = ["yarn.lock", "www/yarn.lock", "www/utils/yarn.lock"]
 
@@ -17,7 +21,7 @@ const FIRST_PATCHED_BY_MAJOR = {
   8: [8, 23, 0],
 }
 
-const isPatched = (version) => {
+export const isPatched = (version) => {
   const [major, minor, patch] = version.split(/[.-]/).map(Number)
   if (major > 8) {
     return true
@@ -32,39 +36,47 @@ const isPatched = (version) => {
   return patch >= fixed[2]
 }
 
-const lockfiles = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : DEFAULT_LOCKFILES
-
-const failures = []
-let checked = 0
-
-for (const lockfile of lockfiles) {
-  const lines = readFileSync(lockfile, "utf8").split("\n")
+export const findWsEntries = (lockfileText) => {
+  const lines = lockfileText.split("\n")
+  const entries = []
   lines.forEach((line, index) => {
-    if (!/^"?ws@npm:/.test(line)) {
+    if (!/^\s+resolution:\s+"ws@/.test(line)) {
       return
     }
-    const version = lines[index + 1]?.match(/^\s+version:\s+"?([^"\s]+)/)?.[1]
-    if (!version) {
-      failures.push(`${lockfile}:${index + 1} ws entry without a version`)
-      return
-    }
-    checked++
-    if (!isPatched(version)) {
-      failures.push(`${lockfile}:${index + 1} ws@${version}`)
-    }
+    const version = lines[index - 1]?.match(/^\s+version:\s+"?([^"\s]+)/)?.[1]
+    entries.push({ line: index + 1, version })
   })
+  return entries
 }
 
-if (failures.length) {
-  console.error(
-    "ws versions affected by CVE-2026-140009 (need >=8.23.0, >=7.5.14, >=6.2.7 or >=5.2.8):"
+const main = (lockfiles) => {
+  const failures = []
+  let checked = 0
+
+  for (const lockfile of lockfiles) {
+    for (const { line, version } of findWsEntries(
+      readFileSync(lockfile, "utf8")
+    )) {
+      checked++
+      if (!version || !isPatched(version)) {
+        failures.push(`${lockfile}:${line} ws@${version ?? "<unknown>"}`)
+      }
+    }
+  }
+
+  if (failures.length) {
+    console.error(
+      "ws versions affected by CVE-2026-140009 (need >=8.23.0, >=7.5.14, >=6.2.7 or >=5.2.8):"
+    )
+    failures.forEach((failure) => console.error(`  ${failure}`))
+    process.exit(1)
+  }
+
+  console.log(
+    `OK: ${checked} ws entries in ${lockfiles.length} lockfile(s) are patched for CVE-2026-140009`
   )
-  failures.forEach((failure) => console.error(`  ${failure}`))
-  process.exit(1)
 }
 
-console.log(
-  `OK: ${checked} ws entries in ${lockfiles.length} lockfile(s) are patched for CVE-2026-140009`
-)
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.length > 2 ? process.argv.slice(2) : DEFAULT_LOCKFILES)
+}
