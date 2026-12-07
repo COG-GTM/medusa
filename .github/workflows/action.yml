@@ -63,6 +63,9 @@ jobs:
         with:
           fetch-depth: 100
 
+      - name: Assert ws lockfile versions (CVE-2026-140009)
+        run: node ./scripts/assert-ws-lockfile-versions.mjs
+
       - name: Install dependencies
         uses: ./.github/actions/cache-deps
         with:

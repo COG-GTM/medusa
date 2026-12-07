@@ -53,5 +53,8 @@
   },
   "engines": {
     "node": ">=18.17.0"
+  },
+  "resolutions": {
+    "miniflare/ws": "^8.23.0"
   }
 }
