@@ -56,6 +56,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
@@ -68,11 +70,15 @@ jobs:
       - name: Assert ws lockfile versions
         run: node ./scripts/assert-ws-lockfile-versions.mjs
 
-      # The root lockfile is validated by the install in `setup`; the docs
-      # projects are only installed on docs branches, so check that their
-      # manifests (incl. resolutions) still match their lockfiles.
+      # The docs projects are only installed on docs branches, so when their
+      # manifests or lockfiles change, check that the manifests (incl.
+      # resolutions) still match the lockfiles.
       - name: Assert docs lockfiles match their manifests
         run: |
+          if git diff --quiet HEAD^1 HEAD -- www/package.json www/yarn.lock www/utils/package.json www/utils/yarn.lock; then
+            echo "No docs manifest or lockfile changes"
+            exit 0
+          fi
           corepack enable
           for dir in www www/utils; do
             (cd "$dir" && yarn install --mode=update-lockfile)
