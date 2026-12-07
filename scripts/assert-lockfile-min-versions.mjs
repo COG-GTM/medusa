@@ -29,15 +29,23 @@ const failures = []
 
 for (const lockfile of LOCKFILES) {
   const content = readFileSync(path.join(ROOT, lockfile), "utf8")
-  // The resolution names the real package, also when the entry is an alias
+  // The resolution names the real package, also when the entry is an alias,
+  // and the npm version Yarn fetches, which can differ from `version`
   const entries = content.matchAll(
-    /^  version: (\S+)\r?\n  resolution: "(@?[^@"]+)@/gm
+    /^  version: (\S+)\r?\n  resolution: "((@?[^@"]+)@[^"]*)"/gm
   )
 
-  for (const [, version, name] of entries) {
+  for (const [, version, resolution, name] of entries) {
     const min = MIN_VERSIONS[name]
-    if (min && isBelow(version, min)) {
-      failures.push(`${lockfile}: ${name}@${version} (requires >= ${min})`)
+    if (!min) {
+      continue
+    }
+    const fetched = [...resolution.matchAll(/npm(?::|%3A)(\d[^"#&]*)/g)]
+    for (const v of [version, ...fetched.map(([, v]) => v)]) {
+      if (isBelow(v, min)) {
+        failures.push(`${lockfile}: ${name}@${v} (requires >= ${min})`)
+        break
+      }
     }
   }
 }
