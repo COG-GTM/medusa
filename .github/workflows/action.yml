@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Assert lockfile minimum versions
+        run: node ./scripts/assert-lockfile-min-versions.mjs
+
       - name: Assert changed
         run: ./scripts/assert-changed-files-actions.sh "packages"
 
