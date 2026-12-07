@@ -75,7 +75,7 @@ jobs:
       # resolutions) still match the lockfiles.
       - name: Assert docs lockfiles match their manifests
         run: |
-          if git diff --quiet HEAD^1 HEAD -- www/package.json www/yarn.lock www/utils/package.json www/utils/yarn.lock; then
+          if git diff --quiet HEAD^1 HEAD -- ':(glob)www/**/package.json' www/yarn.lock www/utils/yarn.lock; then
             echo "No docs manifest or lockfile changes"
             exit 0
           fi
