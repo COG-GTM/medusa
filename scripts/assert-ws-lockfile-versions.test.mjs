@@ -108,3 +108,18 @@ test("guard exits 1 when the resolved locator is vulnerable but version is not",
   assert.equal(status, 1)
   assert.match(stderr, /ws@8\.18\.0/)
 })
+
+test("guard reads versions from patch-protocol resolutions", () => {
+  const patched = lockEntry(
+    '"ws@patch:ws@npm%3A^8.23.0#./.yarn/patches/ws.patch::locator=root%40workspace%3A."',
+    "8.23.1"
+  ).replace(
+    'resolution: "ws@npm:8.23.1"',
+    'resolution: "ws@patch:ws@npm%3A8.23.1#./.yarn/patches/ws.patch::version=8.23.1&hash=abc123&locator=root%40workspace%3A."'
+  )
+  assert.deepEqual(findWsEntries(patched), [
+    { line: 3, version: "8.23.1", resolved: "8.23.1" },
+  ])
+  assert.equal(runGuard(patched).status, 0)
+  assert.equal(runGuard(patched.replaceAll("8.23.1", "8.18.0")).status, 1)
+})
