@@ -50,6 +50,35 @@ jobs:
             !packages/**/node_modules
           retention-days: 1
 
+  ws-lockfile-guard:
+    name: ws lockfile guard (CVE-2026-140009)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the lockfile guard
+        run: node --test ./scripts/assert-ws-lockfile-versions.test.mjs
+
+      - name: Assert ws lockfile versions
+        run: node ./scripts/assert-ws-lockfile-versions.mjs
+
+      # The root lockfile is validated by the install in `setup`; the docs
+      # projects are only installed on docs branches, so check that their
+      # manifests (incl. resolutions) still match their lockfiles.
+      - name: Assert docs lockfiles match their manifests
+        run: |
+          corepack enable
+          for dir in www www/utils; do
+            (cd "$dir" && yarn install --mode=update-lockfile)
+          done
+          git diff --exit-code -- www/yarn.lock www/utils/yarn.lock
+
   lint-medusa:
     needs: setup
     name: Lint (Medusa rules)
@@ -62,9 +91,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 100
-
-      - name: Assert ws lockfile versions (CVE-2026-140009)
-        run: node ./scripts/assert-ws-lockfile-versions.mjs
 
       - name: Install dependencies
         uses: ./.github/actions/cache-deps
