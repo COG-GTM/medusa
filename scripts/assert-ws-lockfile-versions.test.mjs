@@ -121,5 +121,12 @@ test("guard reads versions from patch-protocol resolutions", () => {
     { line: 3, version: "8.23.1", resolved: "8.23.1" },
   ])
   assert.equal(runGuard(patched).status, 0)
-  assert.equal(runGuard(patched.replaceAll("8.23.1", "8.18.0")).status, 1)
+  const vulnerableLocator = patched.replace(
+    "ws@npm%3A8.23.1#",
+    "ws@npm%3A8.18.0#"
+  )
+  assert.deepEqual(findWsEntries(vulnerableLocator), [
+    { line: 3, version: "8.23.1", resolved: "8.18.0" },
+  ])
+  assert.equal(runGuard(vulnerableLocator).status, 1)
 })
