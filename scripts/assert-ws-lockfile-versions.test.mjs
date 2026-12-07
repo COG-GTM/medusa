@@ -71,7 +71,9 @@ test("findWsEntries reads aliased descriptors through their resolution", () => {
       "wsx@npm:1.0.0"
     ),
   ].join("\n")
-  assert.deepEqual(findWsEntries(text), [{ line: 3, version: "8.18.3" }])
+  assert.deepEqual(findWsEntries(text), [
+    { line: 3, version: "8.18.3", resolved: "8.18.3" },
+  ])
 })
 
 test("guard exits 1 and names vulnerable entries", () => {
@@ -94,4 +96,15 @@ test("guard passes when every ws entry is patched", () => {
     ].join("\n")
   )
   assert.equal(status, 0)
+})
+
+test("guard exits 1 when the resolved locator is vulnerable but version is not", () => {
+  const { status, stderr } = runGuard(
+    lockEntry('"ws@npm:^8.18.3"', "8.23.1").replace(
+      'resolution: "ws@npm:8.23.1"',
+      'resolution: "ws@npm:8.18.0"'
+    )
+  )
+  assert.equal(status, 1)
+  assert.match(stderr, /ws@8\.18\.0/)
 })

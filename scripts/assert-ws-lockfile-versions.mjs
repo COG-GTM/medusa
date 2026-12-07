@@ -5,7 +5,8 @@
  * vulnerable.
  *
  * Entries are matched on their `resolution:` line rather than their
- * descriptors, so aliased installs (`foo@npm:ws@^8`) are checked too.
+ * descriptors, so aliased installs (`foo@npm:ws@^8`) are checked too. Both the
+ * `version:` metadata and the resolved locator Yarn fetches must be patched.
  *
  * Usage: node ./scripts/assert-ws-lockfile-versions.mjs [lockfile ...]
  */
@@ -44,7 +45,8 @@ export const findWsEntries = (lockfileText) => {
       return
     }
     const version = lines[index - 1]?.match(/^\s+version:\s+"?([^"\s]+)/)?.[1]
-    entries.push({ line: index + 1, version })
+    const resolved = line.match(/"ws@npm:([^"#]+)"/)?.[1]
+    entries.push({ line: index + 1, version, resolved })
   })
   return entries
 }
@@ -54,12 +56,14 @@ const main = (lockfiles) => {
   let checked = 0
 
   for (const lockfile of lockfiles) {
-    for (const { line, version } of findWsEntries(
+    for (const { line, version, resolved } of findWsEntries(
       readFileSync(lockfile, "utf8")
     )) {
       checked++
-      if (!version || !isPatched(version)) {
-        failures.push(`${lockfile}:${line} ws@${version ?? "<unknown>"}`)
+      for (const candidate of new Set([version, resolved])) {
+        if (!candidate || !isPatched(candidate)) {
+          failures.push(`${lockfile}:${line} ws@${candidate ?? "<unknown>"}`)
+        }
       }
     }
   }
