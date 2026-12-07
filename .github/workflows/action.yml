@@ -70,12 +70,12 @@ jobs:
       - name: Assert ws lockfile versions
         run: node ./scripts/assert-ws-lockfile-versions.mjs
 
-      # The docs projects are only installed on docs branches, so when their
-      # manifests or lockfiles change, check that the manifests (incl.
-      # resolutions) still match the lockfiles.
+      # The docs projects are only installed on docs branches, so check that
+      # their manifests (incl. resolutions) still match the lockfiles on every
+      # push, and on PRs whose merge commit changes them (HEAD^1 is the base).
       - name: Assert docs lockfiles match their manifests
         run: |
-          if git diff --quiet HEAD^1 HEAD -- ':(glob)www/**/package.json' www/yarn.lock www/utils/yarn.lock; then
+          if [ "${{ github.event_name }}" = "pull_request" ] && git diff --quiet HEAD^1 HEAD -- ':(glob)www/**/package.json' www/yarn.lock www/utils/yarn.lock; then
             echo "No docs manifest or lockfile changes"
             exit 0
           fi
