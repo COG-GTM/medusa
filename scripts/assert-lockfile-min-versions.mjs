@@ -31,7 +31,7 @@ for (const lockfile of LOCKFILES) {
   const content = readFileSync(path.join(ROOT, lockfile), "utf8")
   // The resolution names the real package, also when the entry is an alias
   const entries = content.matchAll(
-    /^  version: (\S+)\n  resolution: "(@?[^@"]+)@/gm
+    /^  version: (\S+)\r?\n  resolution: "(@?[^@"]+)@/gm
   )
 
   for (const [, version, name] of entries) {
