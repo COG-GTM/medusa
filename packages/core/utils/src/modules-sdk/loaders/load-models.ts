@@ -12,7 +12,7 @@ export function loadModels(basePath: string) {
   try {
     modelsFiles = readdirSync(basePath)
   } catch (e) {
-    // The models directory does not exist: there are no models to load
+    // The models directory is missing or unreadable: there are no models to load
   }
 
   return modelsFiles
