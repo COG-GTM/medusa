@@ -118,16 +118,6 @@ const getProvider = (issuer: string): Promise<OidcProvider> => {
 }
 
 /**
- * Returns the issuer's OpenID Provider metadata, fetched from
- * `<issuer>/.well-known/openid-configuration` and cached for an hour.
- */
-export const getOidcDiscovery = async (
-  config: OidcConfig
-): Promise<OidcDiscoveryDocument> => {
-  return (await getProvider(config.issuer)).discovery
-}
-
-/**
  * Validates an access token issued by the configured OIDC provider: the
  * signature against the provider's JWKS, `iss`, `aud` (must contain
  * `OIDC_CLIENT_ID`), `exp`/`nbf`, and the presence of `sub`.

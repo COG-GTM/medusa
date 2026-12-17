@@ -5,7 +5,6 @@ import {
 import {
   ContainerRegistrationKeys,
   getOidcConfig,
-  getOidcDiscovery,
   MedusaError,
 } from "@medusajs/framework/utils"
 
@@ -33,7 +32,6 @@ export const DELETE = async (
   ).projectConfig
 
   const cookieName = sessionOptions?.name ?? "connect.sid"
-  const oidcConfig = getOidcConfig()
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -48,11 +46,5 @@ export const DELETE = async (
     res.clearCookie(cookieName, cookieOptions)
   }
 
-  // Also hand back the provider's RP-initiated logout endpoint so the client
-  // can end the OIDC session.
-  const logoutUrl = oidcConfig
-    ? (await getOidcDiscovery(oidcConfig)).end_session_endpoint
-    : undefined
-
-  res.json({ success: true, ...(logoutUrl ? { logout_url: logoutUrl } : {}) })
+  res.json({ success: true })
 }
