@@ -156,8 +156,8 @@ ruleTester.run("no-try-catch-in-workflow", rule, {
       code: `
         import { createWorkflow } from "@medusajs/framework/workflows-sdk"
         createWorkflow("my-workflow", (input) => {
-          try { doA() } catch (e) {}
-          try { doB() } catch (e) {}
+          try { doA() } catch (e) { /* ignored */ }
+          try { doB() } catch (e) { handle(e) }
         })
       `,
       errors: [

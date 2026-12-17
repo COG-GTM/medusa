@@ -11,7 +11,9 @@ export function loadModels(basePath: string) {
   let modelsFiles: any[] = []
   try {
     modelsFiles = readdirSync(basePath)
-  } catch (e) {}
+  } catch (e) {
+    // The models directory is missing or unreadable: there are no models to load
+  }
 
   return modelsFiles
     .flatMap((file) => {
@@ -32,7 +34,9 @@ export function loadModels(basePath: string) {
           return Object.values(required).filter(
             (resource: any) => !!resource.name
           )
-        } catch (e) {}
+        } catch (e) {
+          // The file is not a loadable module: skip it
+        }
       }
 
       return

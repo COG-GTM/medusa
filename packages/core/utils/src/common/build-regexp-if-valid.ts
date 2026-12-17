@@ -4,7 +4,9 @@ export function buildRegexpIfValid(str: string): RegExp | undefined {
     if (m) {
       return new RegExp(m[2], m[3])
     }
-  } catch (e) {}
+  } catch (e) {
+    // Not a valid regular expression: fall through and return undefined
+  }
 
   return
 }
