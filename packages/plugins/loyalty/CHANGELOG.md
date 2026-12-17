@@ -1,5 +1,27 @@
 # @medusajs/loyalty-plugin
 
+## 2.20.2
+
+### Patch Changes
+
+- [#16755](https://github.com/medusajs/medusa/pull/16755) [`b957121a5adb45a53ca66202c0845c2dcda77e8a`](https://github.com/medusajs/medusa/commit/b957121a5adb45a53ca66202c0845c2dcda77e8a) Thanks [@shahednasser](https://github.com/shahednasser)! - feat(loyalty-plugin): add a validate hook to addGiftCardToCartWorkflow
+
+- [#16754](https://github.com/medusajs/medusa/pull/16754) [`acaa818b1dfa35ac852a67b7736878a7b7442022`](https://github.com/medusajs/medusa/commit/acaa818b1dfa35ac852a67b7736878a7b7442022) Thanks [@shahednasser](https://github.com/shahednasser)! - fix(loyalty-plugin): compensate the workflow each order hook actually ran
+
+- [#16757](https://github.com/medusajs/medusa/pull/16757) [`94567d12270c11e88a22aa4898075f3a3b746440`](https://github.com/medusajs/medusa/commit/94567d12270c11e88a22aa4898075f3a3b746440) Thanks [@shahednasser](https://github.com/shahednasser)! - fix(loyalty-plugin): exclude soft-deleted transactions from store credit balances
+
+- [#16378](https://github.com/medusajs/medusa/pull/16378) [`a963fd6bf746a1aa73f161f89d441287edb035fe`](https://github.com/medusajs/medusa/commit/a963fd6bf746a1aa73f161f89d441287edb035fe) Thanks [@lazerg](https://github.com/lazerg)! - fix(loyalty-plugin): honor a store credit amount of 0 on a cart
+
+- Updated dependencies [[`c511dbb072270b01cddc52a0b77040701ffe34ff`](https://github.com/medusajs/medusa/commit/c511dbb072270b01cddc52a0b77040701ffe34ff), [`b4081fe878bf8578cd7df672e52b83d97a00984a`](https://github.com/medusajs/medusa/commit/b4081fe878bf8578cd7df672e52b83d97a00984a), [`cbd48e2e0169ef9c016fb25703ae08d70827ff34`](https://github.com/medusajs/medusa/commit/cbd48e2e0169ef9c016fb25703ae08d70827ff34), [`0ef6fa815681dfd1771ece1edc921ffbfbc2ef4b`](https://github.com/medusajs/medusa/commit/0ef6fa815681dfd1771ece1edc921ffbfbc2ef4b), [`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10), [`b16a37bd23e13bee8f4f6a332e30e8f6da1bd704`](https://github.com/medusajs/medusa/commit/b16a37bd23e13bee8f4f6a332e30e8f6da1bd704), [`ebc8aeea3880dd2531c2536b7e2c762ff7ca2c17`](https://github.com/medusajs/medusa/commit/ebc8aeea3880dd2531c2536b7e2c762ff7ca2c17), [`e9d1f84dbfacd35d7787d1af03215a6ae5a176d8`](https://github.com/medusajs/medusa/commit/e9d1f84dbfacd35d7787d1af03215a6ae5a176d8), [`3b4a8d55b51b414182166f4ba03389a02e87b0be`](https://github.com/medusajs/medusa/commit/3b4a8d55b51b414182166f4ba03389a02e87b0be), [`d7f848706941820a6bf6d95021f012111c9e98fc`](https://github.com/medusajs/medusa/commit/d7f848706941820a6bf6d95021f012111c9e98fc), [`0458fae68cef33ca2a04d50f47de0f0bcb5fef45`](https://github.com/medusajs/medusa/commit/0458fae68cef33ca2a04d50f47de0f0bcb5fef45), [`a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b`](https://github.com/medusajs/medusa/commit/a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b), [`c8701e77534f7b615c8b86814f8d5789c0104382`](https://github.com/medusajs/medusa/commit/c8701e77534f7b615c8b86814f8d5789c0104382), [`e2a9a526af339a43e1b00479fccbf3549cb3dd2e`](https://github.com/medusajs/medusa/commit/e2a9a526af339a43e1b00479fccbf3549cb3dd2e), [`c0a60497b829113966a0fb40c02de9755b215a4a`](https://github.com/medusajs/medusa/commit/c0a60497b829113966a0fb40c02de9755b215a4a)]:
+  - @medusajs/medusa@2.20.2
+  - @medusajs/dashboard@2.20.2
+  - @medusajs/admin-sdk@2.20.2
+  - @medusajs/framework@2.20.2
+  - @medusajs/test-utils@2.20.2
+  - @medusajs/cli@2.20.2
+  - @medusajs/icons@2.20.2
+  - @medusajs/ui@4.2.4
+
 ## 2.20.1
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # @medusajs/draft-order
 
+## 2.20.2
+
+### Patch Changes
+
+- [`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10) Thanks [@lburgers](https://github.com/lburgers)! - chore(deps): bump zod, axios and compression to patched versions
+
+- Updated dependencies [[`c511dbb072270b01cddc52a0b77040701ffe34ff`](https://github.com/medusajs/medusa/commit/c511dbb072270b01cddc52a0b77040701ffe34ff), [`b4081fe878bf8578cd7df672e52b83d97a00984a`](https://github.com/medusajs/medusa/commit/b4081fe878bf8578cd7df672e52b83d97a00984a), [`0ef6fa815681dfd1771ece1edc921ffbfbc2ef4b`](https://github.com/medusajs/medusa/commit/0ef6fa815681dfd1771ece1edc921ffbfbc2ef4b), [`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10), [`b16a37bd23e13bee8f4f6a332e30e8f6da1bd704`](https://github.com/medusajs/medusa/commit/b16a37bd23e13bee8f4f6a332e30e8f6da1bd704), [`e9d1f84dbfacd35d7787d1af03215a6ae5a176d8`](https://github.com/medusajs/medusa/commit/e9d1f84dbfacd35d7787d1af03215a6ae5a176d8), [`3b4a8d55b51b414182166f4ba03389a02e87b0be`](https://github.com/medusajs/medusa/commit/3b4a8d55b51b414182166f4ba03389a02e87b0be), [`d7f848706941820a6bf6d95021f012111c9e98fc`](https://github.com/medusajs/medusa/commit/d7f848706941820a6bf6d95021f012111c9e98fc), [`a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b`](https://github.com/medusajs/medusa/commit/a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b), [`c8701e77534f7b615c8b86814f8d5789c0104382`](https://github.com/medusajs/medusa/commit/c8701e77534f7b615c8b86814f8d5789c0104382), [`e2a9a526af339a43e1b00479fccbf3549cb3dd2e`](https://github.com/medusajs/medusa/commit/e2a9a526af339a43e1b00479fccbf3549cb3dd2e), [`c0a60497b829113966a0fb40c02de9755b215a4a`](https://github.com/medusajs/medusa/commit/c0a60497b829113966a0fb40c02de9755b215a4a)]:
+  - @medusajs/dashboard@2.20.2
+  - @medusajs/admin-sdk@2.20.2
+  - @medusajs/framework@2.20.2
+  - @medusajs/test-utils@2.20.2
+  - @medusajs/js-sdk@2.20.2
+  - @medusajs/cli@2.20.2
+  - @medusajs/icons@2.20.2
+  - @medusajs/ui@4.2.4
+
 ## 2.20.1
 
 ### Patch Changes

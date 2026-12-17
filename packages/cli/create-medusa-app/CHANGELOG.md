@@ -1,5 +1,15 @@
 # Change Log
 
+## 2.20.2
+
+### Patch Changes
+
+- [`5ccbfec87f4a809fcd0568a2c0c7954c9335608a`](undefined) - chore(create-medusa-app): change Next.js starter wording
+
+- Updated dependencies [[`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10)]:
+  - @medusajs/deps@2.20.2
+  - @medusajs/telemetry@2.20.2
+
 ## 2.20.1
 
 ### Patch Changes

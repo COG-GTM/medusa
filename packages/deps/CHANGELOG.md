@@ -1,5 +1,11 @@
 # Change Log
 
+## 2.20.2
+
+### Patch Changes
+
+- [`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10) Thanks [@lburgers](https://github.com/lburgers)! - chore(deps): bump zod, axios and compression to patched versions
+
 ## 2.20.1
 
 ## 2.20.0

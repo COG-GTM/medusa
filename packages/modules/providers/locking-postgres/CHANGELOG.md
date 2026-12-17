@@ -1,5 +1,12 @@
 # @medusajs/locking-postgres
 
+## 2.20.2
+
+### Patch Changes
+
+- Updated dependencies [[`5e0bb32a8493da233adabcfdca1046716479ea10`](https://github.com/medusajs/medusa/commit/5e0bb32a8493da233adabcfdca1046716479ea10), [`e9d1f84dbfacd35d7787d1af03215a6ae5a176d8`](https://github.com/medusajs/medusa/commit/e9d1f84dbfacd35d7787d1af03215a6ae5a176d8), [`a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b`](https://github.com/medusajs/medusa/commit/a4c0a845e8b3a7a5acfaacbb0c093cd539ac713b), [`c8701e77534f7b615c8b86814f8d5789c0104382`](https://github.com/medusajs/medusa/commit/c8701e77534f7b615c8b86814f8d5789c0104382), [`e2a9a526af339a43e1b00479fccbf3549cb3dd2e`](https://github.com/medusajs/medusa/commit/e2a9a526af339a43e1b00479fccbf3549cb3dd2e)]:
+  - @medusajs/framework@2.20.2
+
 ## 2.20.1
 
 ### Patch Changes
