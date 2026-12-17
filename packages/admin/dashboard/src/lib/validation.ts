@@ -59,7 +59,7 @@ export const optionalFloat = z
 export const metadataFormSchema = z.array(
   z.object({
     key: z.string(),
-    value: z.unknown(),
+    value: z.unknown().optional(),
     isInitial: z.boolean().optional(),
     isDeleted: z.boolean().optional(),
     isIgnored: z.boolean().optional(),

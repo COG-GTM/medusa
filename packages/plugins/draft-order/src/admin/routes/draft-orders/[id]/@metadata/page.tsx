@@ -30,7 +30,7 @@ import { useOrder } from "../../../../hooks/api/orders"
 const MetadataFieldSchema = z.object({
   key: z.string(),
   disabled: z.boolean().optional(),
-  value: z.any(),
+  value: z.any().optional(),
 })
 
 const MetadataSchema = z.object({
