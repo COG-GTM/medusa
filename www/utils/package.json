@@ -21,11 +21,20 @@
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
     "prettier": "^3.0.3",
-    "turbo": "1.10.16"
+    "turbo": "2.9.14"
   },
   "resolutions": {
     "docs-generator/eslint": "8.56.0",
-    "docs-generator/@types/eslint": "8.56.0"
+    "docs-generator/@types/eslint": "8.56.0",
+    "@mikro-orm/cli": "6.6.10",
+    "@mikro-orm/core": "6.6.10",
+    "@mikro-orm/knex": "6.6.10",
+    "@mikro-orm/migrations": "6.6.10",
+    "@mikro-orm/postgresql": "6.6.10",
+    "@typescript-eslint/typescript-estree/minimatch": "^11.0.8",
+    "tar": "^8.0.2",
+    "@graphql-tools/utils": "^12.0.2",
+    "vite": "^7.3.8"
   },
   "packageManager": "yarn@3.2.1"
 }
