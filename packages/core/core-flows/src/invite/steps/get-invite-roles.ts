@@ -40,11 +40,11 @@ export const getInviteRolesStep = createStep(
       return new StepResponse([])
     }
 
-    const inviteRoles = await linkService.list({
+    const inviteRoles = (await linkService.list({
       invite_id: input.invite_id,
-    })
+    })) as { rbac_role_id: string }[]
 
-    const roleIds = inviteRoles.map((link: any) => link.rbac_role_id)
+    const roleIds = inviteRoles.map((link) => link.rbac_role_id)
 
     return new StepResponse(roleIds)
   }

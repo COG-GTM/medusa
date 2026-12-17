@@ -36,7 +36,7 @@ export const GET = async (
     pagination: req.queryConfig?.pagination || {},
   })
 
-  const users = links.map((link: any) => link.user)
+  const users = links.map((link) => link.user)
 
   res.status(200).json({
     users,
@@ -88,7 +88,7 @@ export const POST = async (
     filters: { rbac_role_id: roleId },
   })
 
-  const roleUsers = links.map((link: any) => link.user)
+  const roleUsers = links.map((link) => link.user)
 
   res.status(200).json({ users: roleUsers })
 }

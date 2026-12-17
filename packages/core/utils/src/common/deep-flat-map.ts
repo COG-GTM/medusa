@@ -46,60 +46,63 @@ import { isObject } from "./is-object"
  * ```
  */
 
-export function deepFlatMap(
-  data: any,
+export function deepFlatMap<TResult>(
+  data: unknown,
   path: string,
-  callback: (context: Record<string, any>) => any
-) {
+  callback: (context: Record<string, any>) => TResult
+): TResult[] {
   const ROOT_LEVEL = "root_"
   const keys = path.split(".")
   keys.unshift(ROOT_LEVEL)
 
   const lastKey = keys[keys.length - 1]
   const stack: {
-    element: any
+    element: unknown
     path: string[]
     context: Record<string, any>
   }[] = [{ element: { [ROOT_LEVEL]: data }, path: keys, context: {} }]
 
-  const results: any[] = []
+  const results: TResult[] = []
   while (stack.length > 0) {
     const { element, path, context } = stack.shift()!
     const currentKey = path[0]
     const remainingPath = path.slice(1)
+    const current = (element as Record<string, unknown> | undefined)?.[
+      currentKey
+    ]
 
-    if (!isDefined(element?.[currentKey])) {
+    if (!isDefined(current)) {
       callback({ ...context })
       continue
     }
 
     if (remainingPath.length === 0) {
-      if (Array.isArray(element[currentKey])) {
-        element[currentKey].forEach((item) => {
+      if (Array.isArray(current)) {
+        current.forEach((item) => {
           results.push(callback({ ...context, [lastKey]: item }))
         })
-      } else if (isObject(element[currentKey])) {
-        results.push(callback({ ...context, [lastKey]: element[currentKey] }))
+      } else if (isObject(current)) {
+        results.push(callback({ ...context, [lastKey]: current }))
       }
     } else {
-      if (Array.isArray(element[currentKey])) {
-        if (element[currentKey].length === 0) {
+      if (Array.isArray(current)) {
+        if (current.length === 0) {
           callback({ ...context })
           continue
         }
 
-        element[currentKey].forEach((item) => {
+        current.forEach((item) => {
           stack.push({
             element: item,
             path: remainingPath,
             context: { ...context, [currentKey]: item },
           })
         })
-      } else if (isObject(element[currentKey])) {
+      } else if (isObject(current)) {
         stack.push({
-          element: element[currentKey],
+          element: current,
           path: remainingPath,
-          context: { ...context, [currentKey]: element[currentKey] },
+          context: { ...context, [currentKey]: current },
         })
       }
     }

@@ -413,9 +413,9 @@ const PaymentBreakdown = ({
   plugins: HttpTypes.AdminPlugin[]
 }) => {
   const pendingAuthSessions = (order.payment_collections ?? []).flatMap((pc) =>
-    ((pc as any).payment_sessions ?? [])
-      .filter((s: any) => s.status === "pending_authorization")
-      .map((s: any) => ({ session_id: s.id }))
+    (pc.payment_sessions ?? [])
+      .filter((s) => s.status === "pending_authorization")
+      .map((s) => ({ session_id: s.id }))
   )
 
   /**
