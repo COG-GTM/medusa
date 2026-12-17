@@ -207,7 +207,7 @@ function setValueToggleableNumber(
 }
 
 export function convertArrayToPrimitive(
-  values: string[],
+  values: unknown[],
   type: DataGridColumnType
 ): unknown[] {
   switch (type) {
@@ -221,12 +221,12 @@ export function convertArrayToPrimitive(
           return ""
         }
 
-        return convertToNumber(v)
+        return convertToNumber(v as string | number)
       })
     case "togglable-number":
       return values.map(convertToggleableNumber)
     case "boolean":
-      return values.map(convertToBoolean)
+      return values.map((v) => convertToBoolean(v as string | boolean))
     case "text":
     case "multiline-text":
       return values.map(covertToString)
