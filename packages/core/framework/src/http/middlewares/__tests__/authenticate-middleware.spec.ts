@@ -338,6 +338,35 @@ describe("authenticate middleware", () => {
   })
 })
 
+describe("authenticate middleware without OIDC configured", () => {
+  it("rejects a session established through OIDC", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+          oidc: {
+            issuer: "https://idp.example.com",
+            client_id: "medusa",
+            subject: "oidc|user_1",
+            expires_at: Math.floor(Date.now() / 1000) + 300,
+          },
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+})
+
 describe("authenticate middleware with a legacy token", () => {
   it("drops OIDC provenance claimed by a Medusa-signed token", async () => {
     const req = createRequest({

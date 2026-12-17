@@ -256,10 +256,10 @@ const getAuthContextFromSession = (
   }
 
   if (
-    oidcConfig &&
-    (authContext.oidc?.issuer !== oidcConfig.issuer ||
-      authContext.oidc.client_id !== oidcConfig.clientId ||
-      authContext.oidc.expires_at * 1000 <= Date.now())
+    (oidcConfig || authContext.oidc) &&
+    (authContext.oidc?.issuer !== oidcConfig?.issuer ||
+      authContext.oidc?.client_id !== oidcConfig?.clientId ||
+      (authContext.oidc?.expires_at ?? 0) * 1000 <= Date.now())
   ) {
     return null
   }
