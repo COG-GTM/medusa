@@ -338,6 +338,23 @@ describe("authenticate middleware", () => {
   })
 })
 
+describe("authenticate middleware with a legacy token", () => {
+  it("drops OIDC provenance claimed by a Medusa-signed token", async () => {
+    const req = createRequest({
+      authorization: createBearer({
+        oidc: { issuer: "https://idp.example.com", client_id: "medusa" },
+      }),
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["bearer"])(req, res, next)
+
+    expect(next).toHaveBeenCalledWith()
+    expect((req as any).auth_context.oidc).toBeUndefined()
+  })
+})
+
 describe("authenticate middleware with OIDC", () => {
   let server: Server
   let issuer: string

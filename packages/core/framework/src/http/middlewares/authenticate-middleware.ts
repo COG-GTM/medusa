@@ -394,6 +394,9 @@ export const getAuthContextFromJwtToken = (
           jwtPublicKey ?? jwtSecret!,
           options
         ) as JwtPayload
+        // OIDC provenance is only ever set from a token validated against
+        // the OIDC provider, never taken from a Medusa-signed token.
+        delete verified.oidc
         if (isActorTypePermitted(actorTypes, verified.actor_type)) {
           return verified as AuthContext
         }
