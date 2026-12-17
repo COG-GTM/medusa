@@ -26,12 +26,12 @@ type ExtractFiltersOperators<
         | OperatorMap<TypeOnly<T[Key]> | TypeOnly<T[Key]>[] | null>
         | null
     : TypeOnly<T[Key]> extends Array<infer R>
-    ? TypeOnly<R> extends { __typename: any }
+    ? TypeOnly<R> extends { __typename: unknown }
       ? IndexFilters<Key & string, T, [Key & string, ...Exclusion], Depth[Lim]>
       : TypeOnly<R> extends object
       ? CleanupObject<TypeOnly<R>>
       : never
-    : TypeOnly<T[Key]> extends { __typename: any }
+    : TypeOnly<T[Key]> extends { __typename: unknown }
     ? IndexFilters<
         Key & string,
         T[Key],

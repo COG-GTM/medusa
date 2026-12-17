@@ -17,7 +17,7 @@ export class EnumProperty<
   protected dataType: {
     name: "enum"
     options: {
-      choices: any[]
+      choices: unknown[]
     }
   }
 

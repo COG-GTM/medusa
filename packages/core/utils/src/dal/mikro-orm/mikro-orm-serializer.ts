@@ -10,6 +10,7 @@ import {
   ReferenceKind,
   SerializationContext,
   Utils,
+  Configuration,
 } from "@medusajs/deps/mikro-orm/core"
 
 const STATIC_OPTIONS_SHAPE = {
@@ -131,12 +132,11 @@ export class EntitySerializer {
 
     const serializationContext = wrapped.__serializationContext
     if (!serializationContext.root) {
-      const root = new SerializationContext({} as any)
+      const root = new SerializationContext({} as Configuration)
       SerializationContext.propagate(
         root,
         entity,
-        (meta: any, prop: any) =>
-          meta.properties[prop]?.kind !== ReferenceKind.SCALAR
+        (meta, prop) => meta.properties[prop]?.kind !== ReferenceKind.SCALAR
       )
       contextCreated = true
     }

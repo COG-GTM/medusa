@@ -111,7 +111,7 @@ function convertToBoolean(value: string | boolean): boolean {
   throw new Error(`String "${value}" cannot be converted to boolean.`)
 }
 
-function covertToString(value: any): string {
+function covertToString(value: unknown): string {
   if (typeof value === "undefined" || value === null) {
     return ""
   }
@@ -119,11 +119,7 @@ function covertToString(value: any): string {
   return String(value)
 }
 
-function convertToggleableNumber(value: any): {
-  quantity: number
-  checked: boolean
-  disabledToggle: boolean
-} {
+function convertToggleableNumber(value: unknown): DataGridToggleableNumber {
   let obj = value
 
   if (typeof obj === "string") {
@@ -134,15 +130,13 @@ function convertToggleableNumber(value: any): {
     }
   }
 
-  return obj
+  return obj as DataGridToggleableNumber
 }
 
-function setValue<
-  T extends DataGridToggleableNumber = DataGridToggleableNumber
->(
-  currentValues: any,
+function setValue(
+  currentValues: FieldValues,
   field: string,
-  newValue: T,
+  newValue: unknown,
   type: string,
   isHistory?: boolean
 ) {
@@ -157,11 +151,16 @@ function setValue<
     return
   }
 
-  setValueToggleableNumber(currentValues, field, newValue, isHistory)
+  setValueToggleableNumber(
+    currentValues,
+    field,
+    newValue as DataGridToggleableNumber,
+    isHistory
+  )
 }
 
 function setValueToggleableNumber(
-  currentValues: any = {},
+  currentValues: FieldValues = {},
   field: string,
   newValue: DataGridToggleableNumber,
   isHistory?: boolean
@@ -208,9 +207,9 @@ function setValueToggleableNumber(
 }
 
 export function convertArrayToPrimitive(
-  values: any[],
+  values: unknown[],
   type: DataGridColumnType
-): any[] {
+): unknown[] {
   switch (type) {
     case "number":
       return values.map((v) => {
@@ -222,12 +221,12 @@ export function convertArrayToPrimitive(
           return ""
         }
 
-        return convertToNumber(v)
+        return convertToNumber(v as string | number)
       })
     case "togglable-number":
       return values.map(convertToggleableNumber)
     case "boolean":
-      return values.map(convertToBoolean)
+      return values.map((v) => convertToBoolean(v as string | boolean))
     case "text":
     case "multiline-text":
       return values.map(covertToString)

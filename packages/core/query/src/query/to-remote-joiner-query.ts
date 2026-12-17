@@ -1,8 +1,27 @@
-import { RemoteJoinerQuery } from "@medusajs/types"
+import { JoinerArgument, RemoteJoinerQuery } from "@medusajs/types"
+
+type QueryNode = {
+  __args?: Record<string, unknown>
+  __directives?: Record<string, unknown>
+  __fields?: string[]
+  fields?: string[]
+  isServiceAccess?: boolean
+  [key: string]: unknown
+}
+
+type QueryReference = {
+  property?: string
+  fields?: string[]
+  args?: JoinerArgument[]
+  __args?: JoinerArgument[]
+  directives?: unknown
+}
+
+type RemoteJoinerExpand = NonNullable<RemoteJoinerQuery["expands"]>[number]
 
 export function toRemoteJoinerQuery(
-  obj: any,
-  variables: Record<string, any> = {}
+  obj: object,
+  variables: Record<string, unknown> = {}
 ): RemoteJoinerQuery {
   const remoteJoinerQuery: RemoteJoinerQuery = {
     alias: "",
@@ -11,9 +30,13 @@ export function toRemoteJoinerQuery(
   }
 
   let entryPoint = ""
-  function extractRecursive(obj: any, parentName = "", isEntryPoint = true) {
+  function extractRecursive(
+    obj: QueryNode,
+    parentName = "",
+    isEntryPoint = true
+  ) {
     for (const key of Object.keys(obj ?? {})) {
-      const value = obj[key]
+      const value = obj[key] as QueryNode
 
       const canExpand =
         typeof value === "object" &&
@@ -34,11 +57,13 @@ export function toRemoteJoinerQuery(
 
       const currentVariables = variables[variablesPath]
 
-      const expandObj: any = {
+      const expandObj: QueryReference = {
         property: entityName,
       }
 
-      const reference = isEntryPoint ? remoteJoinerQuery : expandObj
+      const reference: QueryReference = isEntryPoint
+        ? remoteJoinerQuery
+        : expandObj
 
       if (currentVariables) {
         reference.args = Object.entries(currentVariables).map(
@@ -76,7 +101,7 @@ export function toRemoteJoinerQuery(
           remoteJoinerQuery.alias = key
         }
       } else {
-        remoteJoinerQuery.expands!.push(expandObj)
+        remoteJoinerQuery.expands!.push(expandObj as RemoteJoinerExpand)
       }
 
       extractRecursive(value, isEntryPoint ? "" : entityName, false)
@@ -85,5 +110,5 @@ export function toRemoteJoinerQuery(
     return remoteJoinerQuery
   }
 
-  return extractRecursive(obj)
+  return extractRecursive(obj as QueryNode)
 }

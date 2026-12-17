@@ -38,9 +38,10 @@ export function createSalesChannelTableAdapter({
         useSalesChannels(
           { fields, ...params },
           {
-            placeholderData: (previousData: any, previousQuery: any) => {
-              const prevFields =
-                previousQuery?.[previousQuery?.length - 1]?.query?.fields
+            placeholderData: (previousData, previousQuery: unknown) => {
+              const prevFields = Array.isArray(previousQuery)
+                ? previousQuery[previousQuery.length - 1]?.query?.fields
+                : undefined
               if (prevFields && prevFields !== fields) {
                 return undefined
               }

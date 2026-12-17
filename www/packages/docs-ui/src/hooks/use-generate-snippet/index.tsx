@@ -8,8 +8,10 @@ export type UseGenerateSnippet = {
   options: SubscriberSnippetGeneratorOptions
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const generators: Record<string, (options: any) => string> = {
+const generators: Record<
+  UseGenerateSnippet["type"],
+  (options: SubscriberSnippetGeneratorOptions) => string
+> = {
   subscriber: subscriberSnippetGenerator,
 }
 
