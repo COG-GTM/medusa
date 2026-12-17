@@ -29,8 +29,6 @@ export const GET = async (
     { throwIfKeyNotFound: true }
   );
 
-  // TODO: We should inject this into the module list and retrieve services
-  // and allow scoping that through remote query
   const accountStats = await storeCreditModule.retrieveAccountStats({
     account_id: id,
   });

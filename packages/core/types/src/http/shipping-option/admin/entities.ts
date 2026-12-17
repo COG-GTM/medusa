@@ -87,7 +87,7 @@ export interface AdminShippingOptionRule {
 /**
  * @privateRemarks
  * 
- * TODO: This type is complete, but it's not clear what the `rules` field is supposed to return in all cases.
+ * This type is complete, but it's not clear what the `rules` field is supposed to return in all cases.
  */
 export interface AdminShippingOptionPriceRule {
   /**

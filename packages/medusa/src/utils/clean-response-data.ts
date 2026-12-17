@@ -1,7 +1,7 @@
 import { omitDeep, pickDeep } from "@medusajs/framework/utils"
 
-// TODO: once the legacy totals decoration will be removed.
-// We will be able to only compute the totals if one of the total fields is present
+// Once the legacy totals decoration is removed,
+// we will be able to only compute the totals if one of the total fields is present
 // and therefore avoid totals computation if the user don't want them to appear in the response
 // and therefore the below const will be removed
 const INCLUDED_FIELDS = [

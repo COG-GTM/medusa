@@ -244,9 +244,7 @@ medusaIntegrationTestRunner({
             draft_order: expect.objectContaining({
               status: "draft",
               version: 1,
-              summary: expect.objectContaining({
-                // TODO: add summary fields
-              }),
+              summary: expect.objectContaining({}),
               items: expect.arrayContaining([
                 expect.objectContaining({
                   title: "Test product",
@@ -610,9 +608,7 @@ medusaIntegrationTestRunner({
             draft_order: expect.objectContaining({
               status: "draft",
               version: 1,
-              summary: expect.objectContaining({
-                // TODO: add summary fields
-              }),
+              summary: expect.objectContaining({}),
               items: expect.arrayContaining([
                 expect.objectContaining({
                   title: "Test product",

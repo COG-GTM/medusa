@@ -294,7 +294,6 @@ moduleIntegrationTestRunner<IPaymentModuleService>({
               ])
               .catch((e) => e)
 
-            // TODO: Change error thrown by Mikro for BigNumber fields
             expect(error.message).toContain(
               "Value for PaymentCollection.amount is required, 'undefined' found"
             )
@@ -1372,19 +1371,6 @@ moduleIntegrationTestRunner<IPaymentModuleService>({
               })
             )
           })
-
-          // TODO: revisit when totals are implemented
-          // it("should throw if trying to cancel a captured payment", async () => {
-          //   await service.capturePayment({ payment_id: "pay-id-2", amount: 100 })
-          //
-          //   const error = await service
-          //     .cancelPayment("pay-id-2")
-          //     .catch((e) => e.message)
-          //
-          //   expect(error).toEqual(
-          //     "Cannot cancel a payment: pay-id-2 that has been captured."
-          //   )
-          // })
         })
 
         describe("concurrency", () => {
