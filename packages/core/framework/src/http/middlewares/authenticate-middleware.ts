@@ -258,6 +258,7 @@ const getAuthContextFromSession = (
   if (
     oidcConfig &&
     (authContext.oidc?.issuer !== oidcConfig.issuer ||
+      authContext.oidc.client_id !== oidcConfig.clientId ||
       authContext.oidc.expires_at * 1000 <= Date.now())
   ) {
     return null
@@ -328,6 +329,7 @@ export const getAuthContextFromBearerToken = async (
       user_metadata: (claims.user_metadata as Record<string, unknown>) ?? {},
       oidc: {
         issuer: oidcConfig.issuer,
+        client_id: oidcConfig.clientId,
         subject: claims.sub,
         expires_at: claims.exp!,
       },
