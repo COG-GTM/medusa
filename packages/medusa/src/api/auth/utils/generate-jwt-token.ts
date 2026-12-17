@@ -12,7 +12,6 @@ import {
   generateJwtToken,
   Modules,
 } from "@medusajs/framework/utils"
-import { type Secret } from "jsonwebtoken"
 import RbacFeatureFlag from "../../../feature-flags/rbac"
 import { validateVerification } from "./validate-verification"
 
@@ -120,7 +119,7 @@ export async function generateJwtTokenForAuthIdentity(
     skipActorType,
     options,
   }: {
-    secret: Secret
+    secret: NonNullable<ProjectConfigOptions["http"]["jwtSecret"]>
     expiresIn: string | undefined
     skipActorType?: boolean
     options?: ProjectConfigOptions["http"]["jwtOptions"]

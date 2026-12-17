@@ -43,6 +43,7 @@
     "dotenv": "^16.4.5",
     "dotenv-expand": "^11.0.6",
     "graphql": "^16.9.0",
+    "jose": "^4.15.9",
     "jsonwebtoken": "^9.0.2",
     "pg-connection-string": "^2.7.0",
     "pluralize": "^8.0.0",

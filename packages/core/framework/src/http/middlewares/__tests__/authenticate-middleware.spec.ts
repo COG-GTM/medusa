@@ -1,5 +1,8 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/utils"
 import { NextFunction } from "express"
+import { createServer, type Server } from "http"
+import { exportJWK, generateKeyPair, SignJWT, type KeyLike } from "jose"
+import { AddressInfo } from "net"
 import { sign } from "jsonwebtoken"
 import { authenticate, AuthType } from "../authenticate-middleware"
 import { MedusaRequest, MedusaResponse } from "../../types"
@@ -332,5 +335,246 @@ describe("authenticate middleware", () => {
     expect((req as any).auth_context).toEqual(
       expect.objectContaining({ actor_id: "apk_1", actor_type: "api-key" })
     )
+  })
+})
+
+describe("authenticate middleware without OIDC configured", () => {
+  it("rejects a session established through OIDC", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+          oidc: {
+            issuer: "https://idp.example.com",
+            client_id: "medusa",
+            subject: "oidc|user_1",
+            expires_at: Math.floor(Date.now() / 1000) + 300,
+          },
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+})
+
+describe("authenticate middleware with a legacy token", () => {
+  it("drops OIDC provenance claimed by a Medusa-signed token", async () => {
+    const req = createRequest({
+      authorization: createBearer({
+        oidc: { issuer: "https://idp.example.com", client_id: "medusa" },
+      }),
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["bearer"])(req, res, next)
+
+    expect(next).toHaveBeenCalledWith()
+    expect((req as any).auth_context.oidc).toBeUndefined()
+  })
+})
+
+describe("authenticate middleware with OIDC", () => {
+  let server: Server
+  let issuer: string
+  let privateKey: KeyLike
+
+  beforeAll(async () => {
+    const keyPair = await generateKeyPair("RS256")
+    privateKey = keyPair.privateKey
+    const jwk = {
+      ...(await exportJWK(keyPair.publicKey)),
+      kid: "test",
+      alg: "RS256",
+    }
+
+    server = createServer((req, res) => {
+      res.setHeader("content-type", "application/json")
+      res.end(
+        JSON.stringify(
+          req.url === "/jwks"
+            ? { keys: [jwk] }
+            : { issuer, jwks_uri: `${issuer}/jwks` }
+        )
+      )
+    })
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+    issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    process.env.OIDC_ISSUER = issuer
+    process.env.OIDC_CLIENT_ID = "medusa"
+  })
+
+  afterAll(async () => {
+    delete process.env.OIDC_ISSUER
+    delete process.env.OIDC_CLIENT_ID
+    await new Promise((resolve) => server.close(resolve))
+  })
+
+  const createOidcBearer = async (claims: Record<string, unknown> = {}) =>
+    `Bearer ${await new SignJWT({
+      actor_id: "user_1",
+      actor_type: "user",
+      auth_identity_id: "authid_1",
+      ...claims,
+    })
+      .setProtectedHeader({ alg: "RS256", kid: "test" })
+      .setIssuer(issuer)
+      .setAudience("medusa")
+      .setSubject("oidc|user_1")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(privateKey)}`
+
+  it("authenticates an access token issued by the OIDC provider", async () => {
+    const req = createRequest({ authorization: await createOidcBearer() })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["bearer"])(req, res, next)
+
+    expect(next).toHaveBeenCalledWith()
+    expect((req as any).auth_context).toEqual(
+      expect.objectContaining({
+        actor_id: "user_1",
+        actor_type: "user",
+        auth_identity_id: "authid_1",
+        oidc: expect.objectContaining({ issuer, subject: "oidc|user_1" }),
+      })
+    )
+  })
+
+  it("rejects an OIDC token for another actor type", async () => {
+    const req = createRequest({
+      authorization: await createOidcBearer({ actor_type: "customer" }),
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["bearer"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+
+  it("rejects a legacy token signed with the shared jwtSecret", async () => {
+    const req = createRequest({ authorization: createBearer({}) })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["bearer"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+
+  it("rejects a session that was not established from an OIDC token", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+
+  it("accepts a session established from an unexpired OIDC token", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+          oidc: {
+            issuer,
+            client_id: "medusa",
+            subject: "oidc|user_1",
+            expires_at: Math.floor(Date.now() / 1000) + 300,
+          },
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).toHaveBeenCalledWith()
+  })
+
+  it("rejects a session established for another OIDC client", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+          oidc: {
+            issuer,
+            client_id: "previous-client",
+            subject: "oidc|user_1",
+            expires_at: Math.floor(Date.now() / 1000) + 300,
+          },
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
+  })
+
+  it("rejects a session whose OIDC token has expired", async () => {
+    const req = createRequest({
+      session: {
+        auth_context: {
+          actor_id: "user_1",
+          actor_type: "user",
+          auth_identity_id: "authid_1",
+          app_metadata: {},
+          user_metadata: {},
+          oidc: {
+            issuer,
+            client_id: "medusa",
+            subject: "oidc|user_1",
+            expires_at: Math.floor(Date.now() / 1000) - 1,
+          },
+        },
+      } as MedusaRequest["session"],
+    })
+    const res = createResponse()
+    const next = jest.fn() as NextFunction
+
+    await authenticate("user", ["session"])(req, res, next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(res.status).toHaveBeenCalledWith(401)
   })
 })

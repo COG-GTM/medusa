@@ -1,11 +1,11 @@
 import {
   AuthenticatedMedusaRequest,
-  getAuthContextFromJwtToken,
+  getAuthContextFromBearerToken,
   MedusaNextFunction,
   MedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { ConfigModule, IAuthModuleService } from "@medusajs/framework/types"
+import { IAuthModuleService } from "@medusajs/framework/types"
 import {
   ContainerRegistrationKeys,
   MedusaError,
@@ -34,19 +34,17 @@ export const validateToken = () => {
 
     const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
 
-    const { http } = req_.scope.resolve<ConfigModule>(
-      ContainerRegistrationKeys.CONFIG_MODULE
-    ).projectConfig
-
-    const token = getAuthContextFromJwtToken(
-      req.headers.authorization,
-      http.jwtSecret!,
-      ["bearer"],
-      [actor_type],
-      http.jwtPublicKey,
-      http.jwtVerifyOptions ?? http.jwtOptions,
-      logger
-    ) as UpdateProviderJwtPayload | null
+    let token: UpdateProviderJwtPayload | null
+    try {
+      token = (await getAuthContextFromBearerToken(
+        req,
+        ["bearer"],
+        [actor_type],
+        logger
+      )) as UpdateProviderJwtPayload | null
+    } catch (err) {
+      return next(err)
+    }
 
     const errorObject = new MedusaError(
       MedusaError.Types.UNAUTHORIZED,

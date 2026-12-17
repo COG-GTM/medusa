@@ -31,8 +31,10 @@ export const authRoutesMiddlewares: MiddlewareRoute[] = [
     method: ["DELETE"],
     matcher: "/auth/session",
     middlewares: [
+      // Unauthenticated so an expired or invalidated session can still log out.
       authenticate("*", ["session"], {
         allowUnregistered: true,
+        allowUnauthenticated: true,
         requireMfa: false,
       }),
     ],
