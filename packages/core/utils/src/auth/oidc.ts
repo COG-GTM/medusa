@@ -23,6 +23,7 @@ const DISCOVERY_TTL_MS = 60 * 60 * 1000
 const CLOCK_TOLERANCE_SECONDS = 5
 const SUPPORTED_ALGORITHMS = ["RS256", "RS384", "RS512", "PS256", "ES256"]
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+const DISCOVERY_TIMEOUT_MS = 5000
 
 const providerCache = new Map<
   string,
@@ -68,7 +69,10 @@ export const getOidcConfig = (
 }
 
 const discoverProvider = async (issuer: string): Promise<OidcProvider> => {
-  const response = await fetch(`${issuer}/.well-known/openid-configuration`)
+  const response = await fetch(`${issuer}/.well-known/openid-configuration`, {
+    redirect: "error",
+    signal: AbortSignal.timeout(DISCOVERY_TIMEOUT_MS),
+  })
 
   if (!response.ok) {
     throw new Error(
