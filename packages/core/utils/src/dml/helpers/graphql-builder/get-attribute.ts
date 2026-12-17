@@ -44,7 +44,7 @@ export function getGraphQLAttributeFromDMLPropety(
       const enumName = toPascalCase(modelName + "_" + field.fieldName + "Enum")
       const enumValues = field.dataType
         .options!.choices.map((value) => {
-          const enumValue = String(value)
+          const enumValue = (value as string)
             .replace(/[^a-z0-9_]/gi, "_")
             .toUpperCase()
           return `  ${enumValue} @enumValue(value: "${value}")`
