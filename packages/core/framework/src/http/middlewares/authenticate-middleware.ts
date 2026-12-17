@@ -78,7 +78,12 @@ export const authenticate = (
 
     // When OIDC_ISSUER is set, identity comes only from tokens validated
     // against the OIDC provider (or a session established from one).
-    const oidcConfig = getOidcConfig()
+    let oidcConfig: OidcConfig | null
+    try {
+      oidcConfig = getOidcConfig()
+    } catch (err) {
+      return next(err)
+    }
 
     let authContext: AuthContext | null = getAuthContextFromSession(
       req.session,

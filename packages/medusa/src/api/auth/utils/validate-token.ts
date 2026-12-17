@@ -34,12 +34,17 @@ export const validateToken = () => {
 
     const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
 
-    const token = (await getAuthContextFromBearerToken(
-      req,
-      ["bearer"],
-      [actor_type],
-      logger
-    )) as UpdateProviderJwtPayload | null
+    let token: UpdateProviderJwtPayload | null
+    try {
+      token = (await getAuthContextFromBearerToken(
+        req,
+        ["bearer"],
+        [actor_type],
+        logger
+      )) as UpdateProviderJwtPayload | null
+    } catch (err) {
+      return next(err)
+    }
 
     const errorObject = new MedusaError(
       MedusaError.Types.UNAUTHORIZED,
