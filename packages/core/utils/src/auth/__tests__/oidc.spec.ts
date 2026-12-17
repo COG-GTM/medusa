@@ -68,6 +68,15 @@ describe("OIDC", () => {
       ).toThrow("OIDC_CLIENT_ID must be set when OIDC_ISSUER is set")
     })
 
+    it("rejects a plaintext issuer that is not on loopback", () => {
+      expect(() =>
+        getOidcConfig({
+          OIDC_ISSUER: "http://idp.example.com",
+          OIDC_CLIENT_ID: "medusa",
+        })
+      ).toThrow("OIDC_ISSUER must use https")
+    })
+
     it("reads the configuration from the environment", () => {
       expect(
         getOidcConfig({

@@ -22,6 +22,7 @@ type OidcProvider = {
 const DISCOVERY_TTL_MS = 60 * 60 * 1000
 const CLOCK_TOLERANCE_SECONDS = 5
 const SUPPORTED_ALGORITHMS = ["RS256", "RS384", "RS512", "PS256", "ES256"]
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 const providerCache = new Map<
   string,
@@ -49,8 +50,18 @@ export const getOidcConfig = (
     )
   }
 
+  const issuer = env.OIDC_ISSUER.trim().replace(/\/+$/, "")
+  const { protocol, hostname } = new URL(issuer)
+
+  if (protocol !== "https:" && !LOOPBACK_HOSTS.includes(hostname)) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_ARGUMENT,
+      "OIDC_ISSUER must use https"
+    )
+  }
+
   return {
-    issuer: env.OIDC_ISSUER.trim().replace(/\/+$/, ""),
+    issuer,
     clientId,
     clientSecret: env.OIDC_CLIENT_SECRET,
   }
@@ -75,7 +86,18 @@ const discoverProvider = async (issuer: string): Promise<OidcProvider> => {
     throw new Error(`OIDC discovery for ${issuer} returned an invalid document`)
   }
 
-  return { discovery, jwks: createRemoteJWKSet(new URL(discovery.jwks_uri)) }
+  const jwksUri = new URL(discovery.jwks_uri)
+
+  if (
+    jwksUri.protocol !== "https:" &&
+    !LOOPBACK_HOSTS.includes(jwksUri.hostname)
+  ) {
+    throw new Error(
+      `OIDC discovery for ${issuer} returned a non-https jwks_uri`
+    )
+  }
+
+  return { discovery, jwks: createRemoteJWKSet(jwksUri) }
 }
 
 const getProvider = (issuer: string): Promise<OidcProvider> => {
