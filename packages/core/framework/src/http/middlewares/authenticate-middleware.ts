@@ -1,5 +1,11 @@
 import { ApiKeyDTO, IApiKeyModuleService, Logger } from "@medusajs/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/utils"
+import {
+  ContainerRegistrationKeys,
+  getOidcConfig,
+  Modules,
+  type OidcConfig,
+  verifyOidcToken,
+} from "@medusajs/utils"
 import { NextFunction, RequestHandler } from "express"
 import type {
   JwtPayload,
@@ -70,27 +76,22 @@ export const authenticate = (
       }
     }
 
-    // We try to extract the auth context either from the session or from a JWT token
+    // When OIDC_ISSUER is set, identity comes only from tokens validated
+    // against the OIDC provider (or a session established from one).
+    const oidcConfig = getOidcConfig()
+
     let authContext: AuthContext | null = getAuthContextFromSession(
       req.session,
       authTypes,
-      actorTypes
+      actorTypes,
+      oidcConfig
     )
 
     if (!authContext) {
-      const {
-        projectConfig: { http },
-      } = req.scope.resolve<ConfigModule>(
-        ContainerRegistrationKeys.CONFIG_MODULE
-      )
-
-      authContext = getAuthContextFromJwtToken(
-        req.headers.authorization,
-        http.jwtSecret!,
+      authContext = await getAuthContextFromBearerToken(
+        req,
         authTypes,
         actorTypes,
-        http.jwtPublicKey,
-        http.jwtVerifyOptions ?? http.jwtOptions,
         logger
       )
     }
@@ -233,20 +234,103 @@ const isBearerSecretApiKey = (authHeader: string | undefined): boolean => {
 const getAuthContextFromSession = (
   session: Partial<MedusaSession> = {},
   authTypes: AuthType[],
-  actorTypes: string[]
+  actorTypes: string[],
+  oidcConfig: OidcConfig | null
 ): AuthContext | null => {
   if (!authTypes.includes(SESSION_AUTH)) {
     return null
   }
 
+  const authContext = session.auth_context
+
   if (
-    session.auth_context &&
-    isActorTypePermitted(actorTypes, session.auth_context?.actor_type)
+    !authContext ||
+    !isActorTypePermitted(actorTypes, authContext.actor_type)
   ) {
-    return session.auth_context
+    return null
   }
 
-  return null
+  if (
+    oidcConfig &&
+    (authContext.oidc?.issuer !== oidcConfig.issuer ||
+      authContext.oidc.expires_at * 1000 <= Date.now())
+  ) {
+    return null
+  }
+
+  return authContext
+}
+
+/**
+ * Resolves the auth context from the `Authorization: Bearer` header. When
+ * OIDC is configured (`OIDC_ISSUER`, `OIDC_CLIENT_ID`), the token must be an
+ * access token issued by the OIDC provider: its signature is checked against
+ * the provider's JWKS along with `iss`, `aud`, `exp` and `nbf`, and the auth
+ * context is built from the validated claims. Otherwise the token is verified
+ * with the configured `http.jwtSecret` / `http.jwtPublicKey`.
+ */
+export const getAuthContextFromBearerToken = async (
+  req: MedusaRequest,
+  authTypes: AuthType[],
+  actorTypes: string[],
+  logger?: Logger
+): Promise<AuthContext | null> => {
+  const oidcConfig = getOidcConfig()
+
+  if (!oidcConfig) {
+    const {
+      projectConfig: { http },
+    } = req.scope.resolve<ConfigModule>(ContainerRegistrationKeys.CONFIG_MODULE)
+
+    return getAuthContextFromJwtToken(
+      req.headers.authorization,
+      http.jwtSecret!,
+      authTypes,
+      actorTypes,
+      http.jwtPublicKey,
+      http.jwtVerifyOptions ?? http.jwtOptions,
+      logger
+    )
+  }
+
+  if (!authTypes.includes(BEARER_AUTH)) {
+    return null
+  }
+
+  const [tokenType, token] = req.headers.authorization?.split(/\s+/) ?? []
+
+  if (tokenType?.toLowerCase() !== BEARER_AUTH || !token) {
+    return null
+  }
+
+  try {
+    const claims = await verifyOidcToken(token, oidcConfig)
+    const actorType =
+      typeof claims.actor_type === "string" ? claims.actor_type : ""
+
+    if (!isActorTypePermitted(actorTypes, actorType)) {
+      return null
+    }
+
+    return {
+      actor_id: typeof claims.actor_id === "string" ? claims.actor_id : "",
+      actor_type: actorType,
+      auth_identity_id:
+        typeof claims.auth_identity_id === "string"
+          ? claims.auth_identity_id
+          : "",
+      app_metadata: (claims.app_metadata as Record<string, unknown>) ?? {},
+      user_metadata: (claims.user_metadata as Record<string, unknown>) ?? {},
+      oidc: {
+        issuer: oidcConfig.issuer,
+        subject: claims.sub,
+        expires_at: claims.exp!,
+      },
+    }
+  } catch (err) {
+    logger?.debug(`Failed to verify OIDC token: ${err}`)
+    return null
+  }
 }
 
 export const getAuthContextFromJwtToken = (

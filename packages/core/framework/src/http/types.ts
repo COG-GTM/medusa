@@ -245,6 +245,15 @@ export interface AuthContext {
    * can require a recent completion to gate elevated actions.
    */
   mfa_challenge_completed_at?: string | null
+  /**
+   * Set when the identity was validated against the OIDC provider configured
+   * through `OIDC_ISSUER`: the token's issuer, subject and expiry (in seconds).
+   */
+  oidc?: {
+    issuer: string
+    subject: string
+    expires_at: number
+  }
 }
 
 export interface PublishableKeyContext {
