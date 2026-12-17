@@ -13,4 +13,6 @@ try {
     showSuccessMessage()
     createCli(`--help`)
   }
-} catch (e) {}
+} catch (e) {
+  // npm_config_argv is missing or not JSON (non-npm install): skip the welcome message
+}

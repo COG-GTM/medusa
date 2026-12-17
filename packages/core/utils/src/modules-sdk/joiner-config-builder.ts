@@ -110,7 +110,9 @@ export function defineJoinerConfig(
       try {
         accessSync(path.resolve(basePath))
         doesModelsDirExist = true
-      } catch (e) {}
+      } catch (e) {
+        // The models directory is not accessible: try the next candidate path
+      }
 
       if (!doesModelsDirExist) {
         continue
@@ -386,8 +388,7 @@ function deriveInternalRelationMetadata(
       inverse as unknown as { parse: (name: string) => Record<string, any> }
     ).parse(mappedBy)
     const foreignKey =
-      inverseParsed.options?.foreignKeyName ??
-      camelToSnakeCase(`${mappedBy}Id`)
+      inverseParsed.options?.foreignKeyName ?? camelToSnakeCase(`${mappedBy}Id`)
 
     return {
       entity: relatedEntityName,
