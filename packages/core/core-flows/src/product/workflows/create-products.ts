@@ -221,7 +221,6 @@ export const createProductsWorkflow = createWorkflow(
     createRemoteLinkStep(shippingProfileLinks as LinkDefinition[])
 
     const variantsInput = transform({ input, createdProducts }, (data) => {
-      // TODO: Move this to a unified place for all product workflow types
       const productVariants: (ProductTypes.CreateProductVariantDTO & {
         prices?: PricingTypes.CreateMoneyAmountDTO[]
       })[] = []

@@ -120,8 +120,6 @@ export type TransactionStepsDefinition = {
    * Whether we need to store checkpoint at this step.
    */
   store?: boolean
-
-  // TODO: add metadata field for customizations
 }
 
 /**
@@ -163,8 +161,6 @@ export type TransactionModelOptions = {
    * The value can either by a cron expression string, or an object that also allows to define the concurrency behavior.
    */
   schedule?: string | SchedulerOptions
-
-  // TODO: add metadata field for customizations
 }
 
 export type SchedulerOptions = {

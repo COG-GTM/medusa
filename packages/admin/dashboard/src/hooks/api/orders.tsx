@@ -83,11 +83,6 @@ export const useUpdateOrder = (
         queryKey: ordersQueryKeys.changes(id),
       })
 
-      // TODO: enable when needed
-      // queryClient.invalidateQueries({
-      //   queryKey: ordersQueryKeys.lists(),
-      // })
-
       options?.onSuccess?.(data, variables, context)
     },
     ...options,
